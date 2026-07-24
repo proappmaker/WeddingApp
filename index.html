@@ -1,1 +1,76 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Wedding Photos</title>
+    <style>
+      body { font-family: 'Helvetica Neue', sans-serif; text-align: center; padding: 20px; background-color: #faf8f5; color: #333; }
+      .container { max-width: 400px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+      h1 { color: #2c3e50; font-size: 24px;}
+      p { color: #7f8c8d; font-size: 14px; margin-bottom: 20px;}
+      input[type="file"] { margin: 20px 0; width: 100%; }
+      button { background-color: #d4a373; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 16px; cursor: pointer; width: 100%; transition: 0.3s; }
+      button:hover { background-color: #bc8f63; }
+      #status { margin-top: 15px; font-weight: bold; color: #d4a373; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Share Your Memories!</h1>
+      <p>Upload your favorite photos and videos from our special day.</p>
+      
+      <form id="uploadForm">
+        <input type="file" id="file" accept="image/*,video/*" required>
+        <button type="button" onclick="uploadFile()">Upload File</button>
+      </form>
+      
+      <div id="status"></div>
+    </div>
 
+    <script>
+      // Paste your Google Apps Script Web App URL here
+      const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwSpUPSPfkmfOmoOjf2buEMYqOb-WucHbJek-Yxd4YX0zWV0_0VUhsvhUWHALeliwQ6/exec';
+
+      function uploadFile() {
+        const fileInput = document.getElementById('file');
+        const statusDiv = document.getElementById('status');
+        const file = fileInput.files[0];
+        
+        if (!file) {
+          statusDiv.innerHTML = 'Please select a file first.';
+          return;
+        }
+        
+        statusDiv.innerHTML = 'Uploading... Please leave this page open.';
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const payload = {
+            base64Data: e.target.result,
+            fileName: file.name,
+            mimeType: file.type
+          };
+          
+          fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.status === "Success") {
+              statusDiv.innerHTML = 'Upload successful! Thank you!';
+              fileInput.value = ''; 
+            } else {
+              statusDiv.innerHTML = 'Error: ' + data.message;
+            }
+          })
+          .catch(error => {
+            statusDiv.innerHTML = 'Upload failed. The file might be too large.';
+          });
+        };
+        
+        reader.readAsDataURL(file);
+      }
+    </script>
+  </body>
+</html>
